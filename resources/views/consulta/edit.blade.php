@@ -29,15 +29,16 @@
 
         <div class="mb-3">
             <label class="form-label">Anamnesis / evaluación</label>
-            <textarea name="anamnesis" rows="3" class="form-control" placeholder="Síntomas, antecedentes, examen físico…">{{ old('anamnesis') }}</textarea>
+            <textarea name="anamnesis" rows="3" class="form-control" placeholder="Síntomas, antecedentes personales y familiares, examen físico…">{{ old('anamnesis') }}</textarea>
         </div>
 
         <h6 class="text-primary border-bottom pb-1">Diagnóstico (CIE-10)</h6>
         <div class="row g-3 mb-3">
             <div class="col-md-6">
                 <label class="form-label">Código y nombre *</label>
-                <input name="codigo_cie10" list="lista-cie10" class="form-control" maxlength="200" required
-                       placeholder="Escriba o elija: J06.9 - Infección respiratoria…" value="{{ old('codigo_cie10') }}">
+                <input name="codigo_cie10" list="lista-cie10" class="form-control" maxlength="30" required placeholder="Código CIE-10, por ejemplo J06.9" value="{{ old('codigo_cie10') }}">
+                <label class="form-label mt-2">Nombre del diagnóstico *</label>
+                <input name="nombre_diagnostico" class="form-control" maxlength="180" required placeholder="Descripción del diagnóstico" value="{{ old('nombre_diagnostico') }}">
                 <datalist id="lista-cie10">
                     <option value="A09 - Diarrea y gastroenteritis de presunto origen infeccioso">
                     <option value="A90 - Dengue clásico">

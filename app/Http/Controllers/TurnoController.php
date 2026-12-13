@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Paciente;
+use App\Rules\TextoLimpio;
 use App\Models\Turno;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -28,7 +29,7 @@ class TurnoController extends Controller
     public function create(Request $request)
     {
         return view('turnos.create', [
-            'pacientes' => Paciente::orderBy('primer_apellido')->orderBy('primer_nombre')->get(),
+            'pacientes' => Paciente::activos()->orderBy('primer_apellido')->orderBy('primer_nombre')->get(),
             'medicos' => User::where('rol', 'medico')->orderBy('name')->get(),
             'paciente_id' => $request->paciente_id,
         ]);
@@ -37,11 +38,11 @@ class TurnoController extends Controller
     public function store(Request $request)
     {
         $datos = $request->validate([
-            'paciente_id' => ['required', 'exists:pacientes,id'],
+            'paciente_id' => ['required', Rule::exists('pacientes', 'id')->where('activo', true)],
             'medico_id' => ['required', Rule::exists('users', 'id')->where('rol', 'medico')],
             'fecha' => ['required', 'date', 'after_or_equal:today'],
             'hora' => ['required', 'date_format:H:i'],
-            'motivo' => ['nullable', 'string', 'max:255'],
+            'motivo' => ['nullable', 'string', 'max:255', new TextoLimpio],
         ]);
 
         // Evita dos turnos al mismo médico a la misma hora

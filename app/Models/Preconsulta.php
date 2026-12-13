@@ -6,9 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Preconsulta extends Model
 {
+    protected $casts = ['fum' => 'date'];
     protected $fillable = [
         'atencion_id', 'temperatura', 'presion_arterial', 'peso',
-        'talla', 'saturacion_oxigeno', 'motivo_consulta',
+        'talla', 'saturacion_oxigeno', 'motivo_consulta', 'embarazada', 'fum',
+        'semanas_gestacion', 'frecuencia_respiratoria', 'pulso',
+        'circunferencia_abdominal', 'imc',
     ];
 
     public function atencion()

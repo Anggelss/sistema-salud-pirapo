@@ -9,21 +9,47 @@ class User extends Authenticatable
 {
     use Notifiable;
 
-    // Roles del sistema y su nombre para mostrar
+    // Roles: sirven de punto de partida. Los accesos finales los decide el administrador por usuario.
     public const ROLES = [
         'admin'      => 'Administrador',
-        'admision'   => 'Admisión',
+        'admision'   => 'Recepción / Admisión',
         'enfermeria' => 'Enfermería',
         'medico'     => 'Médico',
+        'otro'       => 'Otro personal',
     ];
 
-    protected $fillable = ['name', 'cedula', 'password', 'rol'];
+    protected $fillable = ['name', 'cedula', 'password', 'rol', 'accesos', 'activo'];
     protected $hidden = ['password', 'remember_token'];
 
-    /** ¿Puede este usuario entrar a un módulo? El administrador entra siempre. */
-    public function puede(string ...$roles): bool
+    protected function casts(): array
     {
-        return $this->rol === 'admin' || in_array($this->rol, $roles, true);
+        return ['accesos' => 'array', 'activo' => 'boolean'];
+    }
+
+    /**
+     * Lista de accesos que tiene el usuario ahora:
+     *  - administrador: todos
+     *  - con accesos personalizados: los que eligió el administrador
+     *  - sin personalizar: los estándar de su rol
+     */
+    public function accesosEfectivos(): array
+    {
+        if ($this->rol === 'admin') {
+            return array_keys(config('accesos.permisos'));
+        }
+        if (is_array($this->accesos)) {
+            return $this->accesos;
+        }
+        return config('accesos.por_rol.' . $this->rol, []);
+    }
+
+    /** ¿Tiene al menos uno de estos accesos? Ej.: $user->tiene('pacientes.ver') */
+    public function tiene(string ...$claves): bool
+    {
+        if (!$this->activo) {
+            return false;
+        }
+        return count(array_intersect($claves, $this->accesosEfectivos())) > 0;
     }
 
     public function profesional()

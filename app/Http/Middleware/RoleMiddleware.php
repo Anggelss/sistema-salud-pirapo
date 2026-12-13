@@ -5,13 +5,14 @@ namespace App\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 
-/** Deja pasar solo a los roles indicados en la ruta (el admin siempre pasa). */
+/** Zonas exclusivas por rol (el administrador siempre pasa). Se usa para Usuarios y Profesionales. */
 class RoleMiddleware
 {
     public function handle(Request $request, Closure $next, string ...$roles)
     {
-        if (!$request->user()?->puede(...$roles)) {
-            abort(403, 'No tiene permiso para entrar a esta sección.');
+        $user = $request->user();
+        if (!$user || !$user->activo || ($user->rol !== 'admin' && !in_array($user->rol, $roles, true))) {
+            abort(403, 'Esta sección es solo para el administrador.');
         }
         return $next($request);
     }

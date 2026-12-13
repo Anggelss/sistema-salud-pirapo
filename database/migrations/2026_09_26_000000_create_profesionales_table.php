@@ -18,8 +18,6 @@ return new class extends Migration
             $table->time('hora_inicio');
             $table->time('hora_fin');
             $table->json('dias'); // días de atención: [1,2,3,4,5] (1 = lunes ... 7 = domingo)
-            $table->json('tipos_atencion'); // ['Externa', 'Teleconsulta', ...]
-            $table->boolean('guardia')->default(false); // atiende en el turno de Guardia (Urgencias)
             $table->timestamps();
         });
 

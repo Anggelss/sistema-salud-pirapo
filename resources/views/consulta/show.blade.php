@@ -11,7 +11,9 @@
     <h1 class="h3 mb-0">Consulta #{{ $atencion->id }}</h1>
     <div class="d-flex gap-2 d-print-none">
         <button onclick="window.print()" class="btn btn-outline-secondary"><i class="bi bi-printer"></i> Imprimir</button>
-        <a href="{{ route('pacientes.show', $atencion->paciente) }}" class="btn btn-outline-primary">Ficha del paciente</a>
+        @if(auth()->user()->tiene('pacientes.ver'))
+            <a href="{{ route('pacientes.show', $atencion->paciente) }}" class="btn btn-outline-primary">Ficha del paciente</a>
+        @endif
     </div>
 </div>
 

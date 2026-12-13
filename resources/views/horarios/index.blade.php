@@ -26,7 +26,8 @@
     </div>
 </form>
 
-@foreach([['Turno Mañana', $manana], ['Turno Tarde', $tarde]] as [$tituloTurno, $lista])
+@foreach([['Turno Mañana', $manana], ['Turno Tarde', $tarde], ['Turno Noche', $noche], ['Guardia', $guardia]] as [$tituloTurno, $lista])
+    @continue($lista->isEmpty() && !in_array($tituloTurno, ['Turno Mañana', 'Turno Tarde']))
     <h2 class="h6 fw-bold border-bottom pb-1 mt-4">{{ $tituloTurno }}</h2>
     <div class="card mb-3">
         <div class="table-responsive">

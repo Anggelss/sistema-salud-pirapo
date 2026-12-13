@@ -1,0 +1,254 @@
+/*
+ * TEMA VISUAL — PY HIS
+ * Capa fina sobre Bootstrap 5: solo cambia colores, tipografía, bordes y efectos al pasar el cursor.
+ * No toca ninguna función del sistema. Para cambiar la paleta basta con editar las variables de abajo.
+ */
+
+:root {
+    /* Paleta: verde petróleo + azul noche, con ámbar solo para marcar lo activo */
+    --petroleo: #0e5a6b;
+    --petroleo-oscuro: #0a4553;
+    --noche: #123040;
+    --agua: #eaf2f4;
+    --agua-borde: #d3e2e7;
+    --ambar: #e8a33d;
+    --texto: #1e2d36;
+    --texto-suave: #5d6f7a;
+
+    /* Bootstrap lee estas variables: así los botones, enlaces y fondos adoptan la paleta */
+    --bs-primary: #0e5a6b;
+    --bs-primary-rgb: 14, 90, 107;
+    --bs-link-color: #0e5a6b;
+    --bs-link-color-rgb: 14, 90, 107;
+    --bs-link-hover-color: #0a4553;
+    --bs-link-hover-color-rgb: 10, 69, 83;
+    --bs-body-color: #1e2d36;
+    --bs-body-color-rgb: 30, 45, 54;
+    --bs-secondary-color: rgba(30, 45, 54, .68);
+    --bs-tertiary-bg: #eaf2f4;
+    --bs-tertiary-bg-rgb: 234, 242, 244;
+    --bs-border-color: #d3e2e7;
+    --bs-body-font-family: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ---------- Tipografía: letra más grande y legible ---------- */
+html { font-size: 106.25%; }              /* 17 px en lugar de 16 px: todo Bootstrap escala con esto */
+body { line-height: 1.55; -webkit-font-smoothing: antialiased; }
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 { color: var(--noche); font-weight: 650; letter-spacing: -.01em; }
+.h3, h3 { font-size: clamp(1.4rem, 1.05rem + 1.2vw, 1.85rem); }
+a { text-underline-offset: .2em; }
+
+/* ---------- Barra superior ---------- */
+.barra-principal {
+    background-color: var(--noche);
+    border-bottom: 3px solid var(--petroleo);
+    padding-top: .55rem;
+    padding-bottom: .55rem;
+}
+.barra-principal .navbar-brand { font-size: 1.25rem; font-weight: 700; letter-spacing: .01em; }
+.barra-principal .nav-link {
+    position: relative;
+    padding: .65rem .75rem;
+    font-size: .95rem;
+    color: rgba(255, 255, 255, .78);
+    transition: color .15s ease;
+}
+/* Subrayado ámbar que se desliza al pasar el cursor y queda fijo en la sección activa */
+.barra-principal .nav-link::before {
+    content: '';
+    position: absolute;
+    left: .75rem; right: .75rem; bottom: .2rem;
+    height: 2px;
+    background: var(--ambar);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform .2s ease;
+}
+.barra-principal .nav-link:hover,
+.barra-principal .nav-link:focus-visible { color: #fff; }
+.barra-principal .nav-link:hover::before,
+.barra-principal .nav-link:focus-visible::before,
+.barra-principal .nav-link.active::before { transform: scaleX(1); }
+.barra-principal .nav-link.active { color: #fff; font-weight: 600; }
+@media (min-width: 1200px) { .barra-principal .navbar-nav { flex-wrap: wrap; } }
+
+.btn-usuario {
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, .3);
+    background: transparent;
+}
+.btn-usuario:hover, .btn-usuario:focus-visible, .btn-usuario.show {
+    color: #fff;
+    background: rgba(255, 255, 255, .13);
+    border-color: rgba(255, 255, 255, .5);
+}
+
+.dropdown-menu {
+    border: 1px solid var(--agua-borde);
+    border-radius: .75rem;
+    padding: .4rem;
+    box-shadow: 0 10px 28px rgba(18, 48, 64, .16);
+}
+.dropdown-item { border-radius: .5rem; padding: .55rem .8rem; }
+.dropdown-item:hover, .dropdown-item:focus { background: rgba(var(--bs-primary-rgb), .09); color: var(--petroleo-oscuro); }
+.dropdown-item.text-danger:hover { background: rgba(220, 53, 69, .09); color: #b02a37 !important; }
+
+/* ---------- Tarjetas ---------- */
+.card {
+    border: 1px solid var(--agua-borde);
+    border-radius: .75rem;
+    box-shadow: 0 1px 2px rgba(18, 48, 64, .05);
+}
+.card-header {
+    padding: .85rem 1.15rem;
+    font-weight: 600;
+    background: #f6fafb;
+    border-bottom: 1px solid var(--agua-borde);
+    border-radius: .75rem .75rem 0 0;
+}
+.card-body { padding: 1.15rem 1.25rem; }
+.card .display-6 { font-weight: 600; color: var(--noche); }
+
+/* Tarjetas del inicio que se pueden pulsar: se elevan al pasar el cursor */
+.tarjeta-paso { transition: transform .18s ease, box-shadow .18s ease; }
+.tarjeta-paso:has(.stretched-link) { cursor: pointer; }
+.tarjeta-paso:has(.stretched-link):hover,
+.tarjeta-paso:has(.stretched-link):focus-within {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(18, 48, 64, .15);
+}
+.tarjeta-paso.border-primary, .tarjeta-paso.border-warning, .tarjeta-paso.border-success { border-top-width: 4px; }
+
+/* ---------- Tablas ---------- */
+.table { --bs-table-hover-bg: rgba(14, 90, 107, .07); --bs-table-hover-color: var(--texto); }
+.table > :not(caption) > * > * { padding: .75rem .9rem; transition: box-shadow .15s ease; }
+.table thead th {
+    background-color: #eef5f7;
+    color: var(--noche);
+    font-size: .9rem;
+    font-weight: 600;
+    border-bottom: 2px solid var(--agua-borde);
+}
+/* Fila bajo el cursor: fondo suave y una barra de color a la izquierda */
+.table > tbody > tr:hover > * { --bs-table-bg-state: var(--bs-table-hover-bg); color: var(--bs-table-hover-color); }
+.table > tbody > tr:hover > :first-child {
+    box-shadow: inset 3px 0 0 var(--petroleo), inset 0 0 0 9999px var(--bs-table-hover-bg);
+}
+.table-responsive { -webkit-overflow-scrolling: touch; }
+.list-group-item-action:hover, .list-group-item-action:focus { background: rgba(var(--bs-primary-rgb), .07); }
+
+/* ---------- Botones ---------- */
+.btn {
+    border-radius: .5rem;
+    font-weight: 500;
+    padding: .5rem 1rem;
+    transition: background-color .15s ease, border-color .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease;
+}
+.btn-sm { padding: .35rem .75rem; font-size: .9rem; }
+.btn-lg { padding: .7rem 1.4rem; font-size: 1.05rem; }
+.btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(18, 48, 64, .16); }
+.btn:active { transform: none; box-shadow: none; }
+/* El botón que cubre toda la tarjeta (stretched-link) no se mueve: si se moviera, el área clicable parpadearía */
+.btn.stretched-link:hover { transform: none; box-shadow: none; }
+.btn:focus-visible { outline: 3px solid rgba(232, 163, 61, .6); outline-offset: 2px; box-shadow: none; }
+
+.btn-primary {
+    --bs-btn-bg: var(--petroleo); --bs-btn-border-color: var(--petroleo);
+    --bs-btn-hover-bg: var(--petroleo-oscuro); --bs-btn-hover-border-color: var(--petroleo-oscuro);
+    --bs-btn-active-bg: #083843; --bs-btn-active-border-color: #083843;
+    --bs-btn-disabled-bg: var(--petroleo); --bs-btn-disabled-border-color: var(--petroleo);
+    --bs-btn-focus-shadow-rgb: 14, 90, 107;
+}
+.btn-outline-primary {
+    --bs-btn-color: var(--petroleo); --bs-btn-border-color: var(--petroleo);
+    --bs-btn-hover-bg: var(--petroleo); --bs-btn-hover-border-color: var(--petroleo);
+    --bs-btn-active-bg: var(--petroleo-oscuro); --bs-btn-active-border-color: var(--petroleo-oscuro);
+    --bs-btn-disabled-color: var(--petroleo); --bs-btn-disabled-border-color: var(--petroleo);
+    --bs-btn-focus-shadow-rgb: 14, 90, 107;
+}
+.btn-secondary {
+    --bs-btn-bg: #4a5e6b; --bs-btn-border-color: #4a5e6b;
+    --bs-btn-hover-bg: #3a4b56; --bs-btn-hover-border-color: #3a4b56;
+    --bs-btn-active-bg: #2f3d46; --bs-btn-active-border-color: #2f3d46;
+}
+.btn-outline-secondary {
+    --bs-btn-color: #44586a; --bs-btn-border-color: #a9bcc6;
+    --bs-btn-hover-bg: #44586a; --bs-btn-hover-border-color: #44586a; --bs-btn-hover-color: #fff;
+    --bs-btn-active-bg: #34444f; --bs-btn-active-border-color: #34444f;
+}
+/* "Volver al inicio": la flecha se mueve hacia atrás al pasar el cursor */
+.btn-volver i { display: inline-block; transition: transform .15s ease; }
+.btn-volver:hover i { transform: translateX(-3px); }
+
+/* ---------- Formularios ---------- */
+.form-label { margin-bottom: .3rem; font-weight: 500; color: var(--noche); }
+.form-control, .form-select {
+    min-height: 2.75rem;
+    padding: .6rem .8rem;
+    border-radius: .5rem;
+    border-color: #b9cbd3;
+    transition: border-color .15s ease, box-shadow .15s ease;
+}
+.form-control-lg { min-height: 3.25rem; }
+.form-control:hover:not(:disabled):not([readonly]),
+.form-select:hover:not(:disabled) { border-color: #7fa3b1; }
+.form-control:focus, .form-select:focus {
+    border-color: var(--petroleo);
+    box-shadow: 0 0 0 .22rem rgba(14, 90, 107, .18);
+}
+.form-control[readonly], .form-control:disabled, .form-select:disabled { background-color: #f1f6f8; }
+.form-text { color: var(--texto-suave); }
+.form-check-input:checked { background-color: var(--petroleo); border-color: var(--petroleo); }
+.form-check-input:focus { border-color: #7fa3b1; box-shadow: 0 0 0 .22rem rgba(14, 90, 107, .18); }
+.form-switch .form-check-input { width: 2.6em; height: 1.35em; cursor: pointer; }
+.form-check-label { cursor: pointer; }
+.input-group-text { border-color: #b9cbd3; }
+
+/* ---------- Datos siempre en MAYÚSCULAS ---------- */
+/* Así se ven en pantalla (el servidor también los guarda en mayúsculas: config/mayusculas.php) */
+.table tbody td, .list-group-item, .form-select,
+input[type="text"]:not(.sin-mayus), input[type="search"], textarea:not(.sin-mayus) { text-transform: uppercase; }
+.table tbody td .btn, .table tbody td .btn-sm { text-transform: none; }      /* los botones conservan su texto normal */
+input::placeholder, textarea::placeholder { text-transform: none; }
+
+/* ---------- Avisos e insignias ---------- */
+.alert { border: 0; border-left: 5px solid currentColor; border-radius: .6rem; padding: .85rem 1.1rem; }
+.badge { padding: .4em .7em; font-size: .78rem; font-weight: 600; }
+
+/* ---------- Pantalla de ingreso ---------- */
+.login-fondo { background-color: var(--noche); }
+.login-fondo .card { border: 0; border-radius: 1rem; box-shadow: 0 24px 56px rgba(0, 0, 0, .35); }
+
+/* ---------- Pantallas pequeñas y táctiles ---------- */
+main > .d-flex.justify-content-between { flex-wrap: wrap; gap: .75rem 1rem; }   /* título y botones se acomodan solos */
+form .d-flex.gap-2 { flex-wrap: wrap; }
+
+@media (max-width: 767.98px) {
+    html { font-size: 103%; }
+    main.container { padding-left: .9rem; padding-right: .9rem; }
+    .table td.text-nowrap, .table th.text-nowrap { white-space: normal !important; }   /* los botones de acciones bajan de línea */
+    .table td .btn-sm { margin: .15rem .1rem; }
+    .btn-group.w-100 { flex-direction: column; }                                      /* tipo de documento en Admisión */
+    .btn-group.w-100 > .btn { width: 100%; margin: .3rem 0 0 !important; border-radius: .5rem !important; }
+    .barra-principal .navbar-nav { padding-top: .5rem; }
+    .barra-principal .nav-link::before { left: 0; right: auto; width: 2rem; bottom: .35rem; }
+}
+@media (pointer: coarse) {
+    .btn-sm { min-height: 2.5rem; }
+    .form-check-input { width: 1.3em; height: 1.3em; }
+    .barra-principal .nav-link { padding-top: .75rem; padding-bottom: .75rem; }
+}
+
+/* ---------- Impresión ---------- */
+@media print {
+    html { font-size: 100%; }
+    body { background: #fff !important; }
+    .card { box-shadow: none; border-color: #bbb; }
+    .btn-volver { display: none !important; }
+}
+
+/* ---------- Respeta a quien pide menos movimiento ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; animation: none !important; }
+    .btn:hover, .tarjeta-paso:hover { transform: none !important; }
+}

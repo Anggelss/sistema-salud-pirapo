@@ -10,6 +10,8 @@
 <form method="GET" action="{{ route('reportes.index') }}" class="row g-2 mb-4 d-print-none">
     <div class="col-md-3"><label class="form-label">Desde</label><input type="date" name="fecha_inicio" class="form-control" value="{{ $inicio }}"></div>
     <div class="col-md-3"><label class="form-label">Hasta</label><input type="date" name="fecha_fin" class="form-control" value="{{ $fin }}"></div>
+    <div class="col-md-2"><label class="form-label">Sexo</label><select name="sexo" class="form-select"><option value="">Todos</option><option value="F" @selected(request("sexo") === "F")>Femenino</option><option value="M" @selected(request("sexo") === "M")>Masculino</option><option value="I" @selected(request("sexo") === "I")>Indeterminado</option></select></div>
+    <div class="col-md-2"><label class="form-label">Tipo de atención</label><select name="tipo_atencion" class="form-select"><option value="">Todos</option>@foreach(\App\Models\Atencion::TIPOS as $tipo)<option value="{{ $tipo }}" @selected(request("tipo_atencion") === $tipo)>{{ $tipo }}</option>@endforeach</select></div>
     <div class="col-md-2 d-flex align-items-end"><button class="btn btn-primary w-100">Filtrar</button></div>
 </form>
 
@@ -68,7 +70,7 @@
                     <td>{{ $a->paciente->sexo }}</td>
                     <td>{{ $a->servicio }}</td>
                     <td>{{ $a->preconsulta->presion_arterial ?? '-' }} · {{ isset($a->preconsulta->temperatura) ? $a->preconsulta->temperatura . '°C' : '-' }} · {{ isset($a->preconsulta->peso) ? $a->preconsulta->peso . 'kg' : '-' }}</td>
-                    <td>{{ $a->consulta->codigo_cie10 ?? '—' }}</td>
+                    <td>{{ $a->consulta ? ($a->consulta->codigo_cie10 . " - " . $a->consulta->nombre_diagnostico) : '—' }}</td>
                     <td>{{ $a->consulta->medico->name ?? '—' }}</td>
                     <td><span class="badge text-bg-{{ $a->color_estado }}">{{ $a->estado_texto }}</span></td>
                 </tr>

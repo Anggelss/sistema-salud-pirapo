@@ -58,6 +58,29 @@
     </div>
 </div>
 
+<h6 class="text-primary border-bottom pb-1">Qué atiende</h6>
+<div class="row g-3 mb-4">
+    <div class="col-md-8">
+        <label class="form-label d-block">Tipos de atención</label>
+        @php $tiposMarcados = old('tipos_atencion', $p->tipos_atencion ?? ['Externa', 'Teleconsulta', 'Extramural', 'Domiciliaria']); @endphp
+        @foreach(\App\Models\Atencion::TIPOS as $tipo)
+            @continue($tipo === 'Urgencia')
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="checkbox" name="tipos_atencion[]" value="{{ $tipo }}" id="tipo{{ $tipo }}" @checked(in_array($tipo, $tiposMarcados))>
+                <label class="form-check-label" for="tipo{{ $tipo }}">{{ $tipo }}</label>
+            </div>
+        @endforeach
+        <div class="form-text">En Admisión, cada tipo de atención muestra solo a los profesionales que lo atienden.</div>
+    </div>
+    <div class="col-md-4">
+        <div class="form-check form-switch fs-5">
+            <input class="form-check-input" type="checkbox" role="switch" name="guardia" value="1" id="guardia" @checked(old('guardia', $p->guardia ?? false))>
+            <label class="form-check-label fs-6 fw-semibold" for="guardia">Atiende en Guardia (Urgencias)</label>
+        </div>
+        <div class="form-text">Los profesionales de guardia aparecen solo cuando el tipo de atención es Urgencia.</div>
+    </div>
+</div>
+
 <div class="d-flex gap-2">
     <button class="btn btn-primary"><i class="bi bi-save"></i> Guardar</button>
     <a href="{{ route('profesionales.index') }}" class="btn btn-outline-secondary">Cancelar</a>

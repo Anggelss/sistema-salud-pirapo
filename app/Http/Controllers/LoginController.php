@@ -23,7 +23,7 @@ class LoginController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (Auth::attempt($datos, $request->boolean('recordar'))) {
+        if (Auth::attempt($datos + ['activo' => true], $request->boolean('recordar'))) {
             $request->session()->regenerate();
             return redirect()->intended(route('dashboard'));
         }

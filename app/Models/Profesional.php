@@ -16,8 +16,8 @@ class Profesional extends Model
 
     public const DIAS = [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado', 7 => 'Domingo'];
 
-    protected $fillable = ['user_id', 'numero_registro', 'servicio', 'consultorio', 'hora_inicio', 'hora_fin', 'dias'];
-    protected $casts = ['dias' => 'array'];
+    protected $fillable = ['user_id', 'numero_registro', 'servicio', 'consultorio', 'hora_inicio', 'hora_fin', 'dias', 'tipos_atencion', 'guardia'];
+    protected $casts = ['dias' => 'array', 'tipos_atencion' => 'array', 'guardia' => 'boolean'];
 
     public function user()
     {
@@ -35,10 +35,34 @@ class Profesional extends Model
         return in_array(today()->dayOfWeekIso, array_map('intval', $this->dias ?? []), true);
     }
 
-    /** Turno según la hora de inicio: antes de las 12:00 es mañana. */
+    /** Turno: Guardia (Urgencias) o, según la hora de inicio, Mañana (antes de 12:00), Tarde (hasta 18:00) o Noche. */
     public function getTurnoAttribute(): string
     {
-        return substr($this->hora_inicio, 0, 5) < '12:00' ? 'Mañana' : 'Tarde';
+        if ($this->guardia) {
+            return 'Guardia';
+        }
+        $inicio = substr($this->hora_inicio, 0, 5);
+        return $inicio < '12:00' ? 'Mañana' : ($inicio < '18:00' ? 'Tarde' : 'Noche');
+    }
+
+    /** ¿Atiende este tipo de atención? Urgencia solo la Guardia; los demás tipos, según lo configurado. */
+    public function atiendeTipo(string $tipo): bool
+    {
+        if ($tipo === 'Urgencia') {
+            return (bool) $this->guardia;
+        }
+        $tipos = $this->tipos_atencion ?? ['Externa', 'Teleconsulta', 'Extramural', 'Domiciliaria'];
+        return !$this->guardia && in_array($tipo, $tipos, true);
+    }
+
+    /** Profesionales habilitados HOY para un tipo de atención (la grilla de "Ver horarios"). */
+    public static function disponiblesParaAtencion(string $tipo)
+    {
+        return static::with(['user', 'permisos' => fn ($q) => $q->where('hasta', '>=', now())])
+            ->get()
+            ->filter(fn ($p) => $p->atiendeHoy() && $p->atiendeTipo($tipo))
+            ->sortBy(fn ($p) => $p->user->name)
+            ->values();
     }
 
     /** Permiso que está vigente en este momento (bloquea admisiones). */
