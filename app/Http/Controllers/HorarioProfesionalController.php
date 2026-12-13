@@ -46,6 +46,8 @@ class HorarioProfesionalController extends Controller
             'servicios' => Profesional::SERVICIOS,
             'manana' => $profesionales->filter(fn ($p) => $p->turno === 'Mañana'),
             'tarde' => $profesionales->filter(fn ($p) => $p->turno === 'Tarde'),
+            'noche' => $profesionales->filter(fn ($p) => $p->turno === 'Noche'),
+            'guardia' => $profesionales->filter(fn ($p) => $p->turno === 'Guardia'),
             'admitidos' => $admitidos,
             'agendados' => $agendados,
         ]);

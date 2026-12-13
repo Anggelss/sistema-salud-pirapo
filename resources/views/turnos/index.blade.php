@@ -6,7 +6,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Turnos</h1>
-    @if($u->puede('admision'))
+    @if($u->tiene('turnos.gestionar'))
         <a href="{{ route('turnos.create') }}" class="btn btn-primary"><i class="bi bi-calendar-plus"></i> Nuevo turno</a>
     @endif
 </div>
@@ -33,7 +33,7 @@
                     <td>{{ $t->motivo ?? '—' }}</td>
                     <td><span class="badge text-bg-{{ $t->color_estado }}">{{ ucfirst($t->estado) }}</span></td>
                     <td class="text-end">
-                        @if($t->estado === 'pendiente' && $u->puede('admision'))
+                        @if($t->estado === 'pendiente' && $u->tiene('turnos.gestionar'))
                             <form action="{{ route('turnos.cancelar', $t) }}" method="POST" onsubmit="return confirm('¿Cancelar este turno?')">
                                 @csrf @method('PATCH')
                                 <button class="btn btn-sm btn-outline-danger">Cancelar</button>

@@ -46,10 +46,13 @@ class DatabaseSeeder extends Seeder
             ['6789012', 'REG-0123', 'Clínica Médica',        '1',   '07:00', '12:00'],
             ['7890123', 'REG-3849', 'Medicina Familiar',     '10',  '07:00', '11:00'],
             ['8901234', 'REG-4807', 'Nutrición',             '107', '07:00', '13:00'],
-            ['9012345', 'REG-2020', 'Alergia e Inmunología', '1',   '12:00', '19:00'],
+            ['9012345', 'REG-2020', 'Clínica Médica',        'Guardia', '00:00', '23:59'],
         ];
         foreach ($fichas as [$cedula, $registro, $servicio, $consultorio, $inicio, $fin]) {
+            $esGuardia = $cedula === '9012345'; // el Dr. Pablo Tsai atiende en la Guardia (Urgencias)
             Profesional::create([
+                'guardia' => $esGuardia,
+                'tipos_atencion' => $esGuardia ? ['Urgencia'] : ['Externa', 'Teleconsulta', 'Extramural', 'Domiciliaria'],
                 'user_id' => User::where('cedula', $cedula)->value('id'),
                 'numero_registro' => $registro, 'servicio' => $servicio, 'consultorio' => $consultorio,
                 'hora_inicio' => $inicio, 'hora_fin' => $fin, 'dias' => $todos,

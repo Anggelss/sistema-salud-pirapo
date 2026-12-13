@@ -6,8 +6,13 @@
     <title>Ingresar - PY HIS</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ asset('css/tema.css') }}?v={{ @filemtime(public_path('css/tema.css')) }}" rel="stylesheet">
+    <meta name="theme-color" content="#123040">
 </head>
-<body class="bg-body-tertiary">
+<body class="login-fondo">
 <div class="container min-vh-100 d-flex align-items-center justify-content-center">
     <div class="card shadow border-0 rounded-4" style="max-width: 400px; width: 100%;">
         <div class="card-body p-4 p-sm-5">

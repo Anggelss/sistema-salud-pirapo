@@ -48,7 +48,8 @@
             @error($campo)<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
     @endforeach
-    <div class="col-md-3">
+    {{-- Solo aparece si el sexo elegido es Femenino --}}
+    <div class="col-md-3 {{ old('sexo', $p->sexo ?? '') === 'F' ? '' : 'd-none' }}" id="bloque-apellido-casada">
         <label class="form-label">Apellido de casada</label>
         <input name="apellido_casada" class="form-control" value="{{ old('apellido_casada', $p->apellido_casada ?? '') }}">
     </div>
@@ -75,8 +76,23 @@
     @foreach($domicilio as [$campo, $etiqueta, $ancho, $obligatorio, $defecto])
         <div class="{{ $ancho }}">
             <label class="form-label">{{ $etiqueta }} {{ $obligatorio ? '*' : '' }}</label>
-            <input name="{{ $campo }}" class="form-control @error($campo) is-invalid @enderror"
-                   value="{{ old($campo, $p->$campo ?? $defecto) }}" {{ $obligatorio ? 'required' : '' }}>
+            @if($campo === 'departamento')
+                {{-- Lista cerrada: no se puede escribir un departamento que no existe --}}
+                <select name="departamento" id="departamento" class="form-select @error('departamento') is-invalid @enderror" required>
+                    <option value="">Seleccione…</option>
+                    @foreach(array_merge(config('his.departamentos'), ['EXTRANJERO']) as $dep)
+                        <option value="{{ $dep }}" @selected(old('departamento', $p->departamento ?? $defecto) === $dep)>{{ $dep }}</option>
+                    @endforeach
+                </select>
+            @elseif($campo === 'distrito')
+                {{-- Sugiere los distritos del departamento elegido; el servidor rechaza los que no existen --}}
+                <input name="distrito" id="distrito" list="lista-distritos" autocomplete="off" class="form-control @error('distrito') is-invalid @enderror"
+                       value="{{ old('distrito', $p->distrito ?? $defecto) }}" required>
+                <datalist id="lista-distritos"></datalist>
+            @else
+                <input name="{{ $campo }}" class="form-control @error($campo) is-invalid @enderror"
+                       value="{{ old($campo, $p->$campo ?? $defecto) }}" {{ $obligatorio ? 'required' : '' }}>
+            @endif
             @error($campo)<div class="invalid-feedback">{{ $message }}</div>@enderror
         </div>
     @endforeach
@@ -86,3 +102,31 @@
     <button class="btn btn-primary"><i class="bi bi-save"></i> Guardar</button>
     <a href="{{ route('pacientes.index') }}" class="btn btn-outline-secondary">Cancelar</a>
 </div>
+
+@push('scripts')
+<script>
+    // Al elegir el departamento, el campo distrito sugiere solo los distritos de ese departamento
+    const DISTRITOS = @json(config('his.distritos'));
+    const PAISES = @json(array_keys(config('his.paises')));
+    const selDep = document.getElementById('departamento');
+    const lista = document.getElementById('lista-distritos');
+    function cargarDistritos() {
+        const items = selDep.value === 'EXTRANJERO' ? PAISES : (DISTRITOS[selDep.value] || []);
+        lista.innerHTML = items.map(v => '<option value="' + v.replace(/"/g, '&quot;') + '">').join('');
+    }
+    selDep.addEventListener('change', cargarDistritos);
+    cargarDistritos();
+
+    // Apellido de casada: solo para el sexo Femenino
+    const selSexo = document.querySelector('select[name="sexo"]');
+    const bloqueCasada = document.getElementById('bloque-apellido-casada');
+    function aplicarApellidoCasada() {
+        const esMujer = selSexo.value === 'F';
+        bloqueCasada.classList.toggle('d-none', !esMujer);
+        bloqueCasada.querySelector('input').disabled = !esMujer;
+        if (!esMujer) bloqueCasada.querySelector('input').value = '';
+    }
+    selSexo.addEventListener('change', aplicarApellidoCasada);
+    aplicarApellidoCasada();
+</script>
+@endpush
